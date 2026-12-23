@@ -7,4 +7,4 @@ A collection of quality-of-life mods for GTA VI, built mainly on
 
 | Mod | Status |
 | :--- | :--- |
-| [Enforcement Overhaul](Enforcement%20Overhaul/) | Planning |
+| [Enforcement Overhaul](Enforcement%20Overhaul/) | Prototype, untested in game |
