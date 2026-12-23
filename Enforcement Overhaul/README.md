@@ -13,10 +13,19 @@ not been run in the game.
 - Each nearby cop without a suspect is ordered to fight the nearest one. Cops
   already in combat with the player are left alone.
 
+## Calling the police
+
+Call the **Police** contact on the phone. One police Granger with two officers
+spawns behind you and patrols around the spot you called from. The officers
+engage hostiles using the rules above. One unit can be out at a time. It is
+released after 5 minutes, if you move more than 200 m away, or if the car or
+both officers are gone.
+
 ## Install
 
 Copy `enforcement_overhaul.luau` to the runner's `scripts/` folder and
-`lib/enforcement.luau` to `scripts/lib/`.
+the files in `lib/` to `scripts/lib/`. The phone contact uses VISE's bundled
+`scripts/lib/phone_comms.luau`.
 
 ## Test offline
 
@@ -26,7 +35,7 @@ python3 path/to/VISE/scripts/vise-manage.py test "Enforcement Overhaul"
 
 ## Limits
 
-- Only cops already nearby react. Nothing is dispatched.
+- Without a call, only cops already nearby react.
 - VISE's notes (`docs/re-deep/entity-lifecycle-1.0.2.1.md`) report that the nearby
   list holds up to 32 peds within about 50-66 m of the player.
 - Melee combat does not say who started it, so someone defending themselves can

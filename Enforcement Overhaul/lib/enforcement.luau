@@ -15,9 +15,10 @@ Enforcement.defaults = {
 -- u32 count at +0x08, u32 element size at +0x10, 16-byte handles from +0x28.
 local COUNT_AT, STRIDE_AT, ITEMS_AT, HANDLE_SIZE, MAX_PEDS = 0x08, 0x10, 0x28, 16, 32
 
-function Enforcement.nearby_peds(api: any, around: string): { string }
+-- Reads the script array a "nearby" native writes. `...` are the arguments after the buffer.
+function Enforcement.nearby(api: any, native: string, signature: string, around: string, ...: any): { string }
     local out = buffer.create(16)
-    api.call("PED::GET_PED_NEARBY_PEDS", "h,buf,i32->", around, out, -1)
+    api.call(native, signature, around, out, ...)
     local address = buffer.readu32(out, 4) * 4294967296 + buffer.readu32(out, 0)
     if address == 0 then
         return {}
@@ -54,6 +55,7 @@ function Enforcement.new(api: any, config: any?)
     local self = {
         suspects = {} :: { [string]: number }, -- ped -> expiry time
         orders = {} :: { [string]: string }, -- cop -> suspect
+        officers = {} :: { [string]: boolean }, -- cops this mod spawned
     }
     local now, next_scan = 0, 0
 
@@ -73,11 +75,11 @@ function Enforcement.new(api: any, config: any?)
 
     local function scan(player: string)
         local cops = {}
-        for _, ped in Enforcement.nearby_peds(api, player) do
+        for _, ped in Enforcement.nearby(api, "PED::GET_PED_NEARBY_PEDS", "h,buf,i32->", player, -1) do
             if ped == player or not alive(ped) then
                 continue
             end
-            if is("PED::_IS_PED_A_COP", ped) then
+            if self.officers[ped] or is("PED::_IS_PED_A_COP", ped) then
                 table.insert(cops, ped)
             elseif is("PED::IS_PED_SHOOTING", ped) or is("PED::IS_PED_IN_MELEE_COMBAT", ped) then
                 if is("ENTITY::IS_ENTITY_A_MISSION_ENTITY", ped) then
