@@ -39,6 +39,8 @@ local function world(flags)
                 return true
             elseif native == "ENTITY::IS_ENTITY_DEAD" then
                 return flags.dead == a
+            elseif native == "ENTITY::IS_ENTITY_A_MISSION_ENTITY" then
+                return flags.mission == a
             elseif native == "PED::_IS_PED_A_COP" then
                 return a == COP
             elseif native == "PED::IS_PED_SHOOTING" then
@@ -64,6 +66,12 @@ T.test("cop engages a shooting NPC once", function()
     T.equal(#tasks, 1)
     T.equal(tasks[1][1], COP)
     T.equal(tasks[1][2], SHOOTER)
+end)
+
+T.test("mission peds are skipped", function()
+    local api, tasks = world({ shooting = SHOOTER, mission = SHOOTER })
+    Enforcement.new(api).tick(1)
+    T.equal(#tasks, 0)
 end)
 
 T.test("peaceful peds are left alone", function()

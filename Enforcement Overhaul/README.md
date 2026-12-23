@@ -9,7 +9,7 @@ not been run in the game.
 
 - Scans peds near the player a few times per second.
 - A non-cop that is shooting or in melee combat becomes a suspect for 10 seconds
-  after its last violent act.
+  after its last violent act. Mission peds are skipped.
 - Each nearby cop without a suspect is ordered to fight the nearest one. Cops
   already in combat with the player are left alone.
 

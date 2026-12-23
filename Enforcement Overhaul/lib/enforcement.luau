@@ -80,6 +80,9 @@ function Enforcement.new(api: any, config: any?)
             if is("PED::_IS_PED_A_COP", ped) then
                 table.insert(cops, ped)
             elseif is("PED::IS_PED_SHOOTING", ped) or is("PED::IS_PED_IN_MELEE_COMBAT", ped) then
+                if is("ENTITY::IS_ENTITY_A_MISSION_ENTITY", ped) then
+                    continue
+                end
                 if self.suspects[ped] == nil then
                     api.log("suspect spotted")
                 end
