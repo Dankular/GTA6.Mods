@@ -9,7 +9,6 @@ local Enforcement = {}
 Enforcement.defaults = {
     scan_interval = 0.25, -- seconds between scans
     hostile_memory = 10, -- seconds a ped stays a suspect after its last violent act
-    skip_mission_peds = true,
 }
 
 -- Script array layout from VISE docs/re-deep/entity-lifecycle-1.0.2.1.md section 5:
@@ -53,7 +52,6 @@ function Enforcement.new(api: any, config: any?)
     end
 
     local self = {
-        enforce = false, -- false: log what would happen, order nothing
         suspects = {} :: { [string]: number }, -- ped -> expiry time
         orders = {} :: { [string]: string }, -- cop -> suspect
     }
@@ -82,9 +80,6 @@ function Enforcement.new(api: any, config: any?)
             if is("PED::_IS_PED_A_COP", ped) then
                 table.insert(cops, ped)
             elseif is("PED::IS_PED_SHOOTING", ped) or is("PED::IS_PED_IN_MELEE_COMBAT", ped) then
-                if cfg.skip_mission_peds and is("ENTITY::IS_ENTITY_A_MISSION_ENTITY", ped) then
-                    continue
-                end
                 if self.suspects[ped] == nil then
                     api.log("suspect spotted")
                 end
@@ -118,20 +113,11 @@ function Enforcement.new(api: any, config: any?)
             end
             if best then
                 self.orders[cop] = best
-                if self.enforce then
-                    -- Same argument values as VISE scripts/lib/npc_director.luau set_combat_target.
-                    api.call("TASK::TASK_COMBAT_PED", "h,h,u32,i32,i32,i32->", cop, best, 0, 16, 0, 0)
-                    api.log("cop ordered to engage suspect")
-                else
-                    api.log("observe: a cop would engage a suspect")
-                end
+                -- Same argument values as VISE scripts/lib/npc_director.luau set_combat_target.
+                api.call("TASK::TASK_COMBAT_PED", "h,h,u32,i32,i32,i32->", cop, best, 0, 16, 0, 0)
+                api.log("cop ordered to engage suspect")
             end
         end
-    end
-
-    function self.set_enforce(on: boolean)
-        self.enforce = on
-        table.clear(self.orders)
     end
 
     function self.tick(dt: number)
